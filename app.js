@@ -1040,7 +1040,7 @@ function scheduleNotifications() {
       const person = people.find(p => p.id === ev.personId);
       const title = `Скоро: ${ev.title}`;
       const body = `${person ? person.name + ' — ' : ''}${countdownLabel(d)}`;
-      new Notification(title, { body, icon: './эмблема и иконка.png' });
+      new Notification(title, { body, icon: './icons/icon-192.png' });
     }
   });
 }

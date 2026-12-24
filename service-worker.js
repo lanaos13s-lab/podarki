@@ -1,4 +1,4 @@
-const CACHE_NAME = 'professor-v11';
+const CACHE_NAME = 'professor-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './эмблема и иконка.png'
+  './professor.png'
 ];
 
 self.addEventListener('install', e => {
