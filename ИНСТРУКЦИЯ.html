@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профессор в деле — Инструкция</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(160deg,
+      #0a1f0e 0%, #0d2b12 10%, #165a22 22%, #1f7a2d 32%,
+      #3a7a1a 42%, #7a6a0a 52%, #c46010 64%, #d85818 76%,
+      #c04010 88%, #8c2a08 100%
+    );
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #f0ede8;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* Header */
+  .hero {
+    text-align: center;
+    padding: 40px 20px 32px;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    margin-bottom: 32px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .hero-emoji { font-size: 56px; margin-bottom: 12px; }
+  .hero h1 {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* TOC */
+  .toc {
+    background: rgba(0,0,0,0.3);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.45); margin-bottom: 12px; font-weight: 700; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: #7ecf7e; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Sections */
+  .section {
+    background: rgba(0,0,0,0.32);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(16px, 3.5vw, 20px);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .section-icon { font-size: 24px; flex-shrink: 0; }
+
+  p { font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 10px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: #1f7a2d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-text { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+  .step-text strong { color: #fff; }
+
+  /* Tips */
+  .tip {
+    background: rgba(31, 122, 45, 0.25);
+    border-left: 3px solid #1f7a2d;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 12px;
+  }
+  .tip strong { color: #7ecf7e; }
+
+  .warn {
+    background: rgba(196, 96, 16, 0.25);
+    border-left: 3px solid #c46010;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 12px;
+  }
+  .warn strong { color: #f0a060; }
+
+  /* Nav icons */
+  .nav-demo {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 4px;
+    flex-wrap: wrap;
+  }
+  .nav-item {
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 80px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .nav-item .ni { font-size: 22px; }
+  .nav-item .nl { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .nav-item.active { background: rgba(31, 122, 45, 0.4); border-color: #1f7a2d; }
+  .nav-item.active .nl { color: #7ecf7e; }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    font-family: monospace;
+  }
+
+  /* Screenshots hint */
+  .screen-card {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .screen-card .sc-icon { font-size: 28px; flex-shrink: 0; }
+  .screen-card .sc-text h3 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .screen-card .sc-text p { font-size: 13px; margin: 0; color: rgba(255,255,255,0.65); }
+
+  /* Install block */
+  .install-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 480px) {
+    .install-grid { grid-template-columns: 1fr; }
+    .page { padding: 20px 14px 50px; }
+    .hero { padding: 28px 16px 24px; }
+  }
+  .install-card {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .install-card h3 { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .install-card ol { padding-left: 18px; }
+  .install-card li { font-size: 13px; color: rgba(255,255,255,0.7); margin: 4px 0; line-height: 1.4; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding-top: 32px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-emoji">🎁</div>
+    <h1>Профессор в деле</h1>
+    <p>Приложение для учёта подарков, событий и идей. Работает офлайн прямо в браузере.</p>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#install">Установка на телефон / ПК</a></li>
+      <li><a href="#screens">Три экрана приложения</a></li>
+      <li><a href="#people">Добавление людей</a></li>
+      <li><a href="#events">События и поводы</a></li>
+      <li><a href="#ideas">Идеи подарков</a></li>
+      <li><a href="#checklist">Чеклист покупок и архивирование</a></li>
+      <li><a href="#stats">Экран статистики</a></li>
+      <li><a href="#data">Данные и хранение</a></li>
+      <li><a href="#tips">Советы и возможности</a></li>
+    </ol>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="section" id="install">
+    <div class="section-title"><span class="section-icon">📲</span> Установка</div>
+    <p>Приложение — это PWA (прогрессивное веб-приложение). Его можно установить на экран как настоящее приложение — и оно будет работать без интернета.</p>
+    <div class="install-grid">
+      <div class="install-card">
+        <h3>📱 iPhone / Safari</h3>
+        <ol>
+          <li>Открыть файл <strong>index.html</strong> в Safari</li>
+          <li>Нажать кнопку «Поделиться» <span class="badge">⬆</span></li>
+          <li>Выбрать <strong>«На экран Домой»</strong></li>
+          <li>Нажать <strong>«Добавить»</strong></li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>🤖 Android / Chrome</h3>
+        <ol>
+          <li>Открыть <strong>index.html</strong> в Chrome</li>
+          <li>Нажать меню <span class="badge">⋮</span> сверху</li>
+          <li>Выбрать <strong>«Установить приложение»</strong> или «Добавить на главный экран»</li>
+          <li>Подтвердить</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>💻 Компьютер / Chrome</h3>
+        <ol>
+          <li>Открыть <strong>index.html</strong> в Chrome</li>
+          <li>В адресной строке нажать значок <span class="badge">⊕</span></li>
+          <li>Выбрать <strong>«Установить»</strong></li>
+          <li>Приложение откроется в отдельном окне</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>🌐 Без установки</h3>
+        <ol>
+          <li>Просто открыть <strong>index.html</strong> в любом браузере</li>
+          <li>Всё работает без установки</li>
+          <li>Данные сохраняются в браузере автоматически</li>
+        </ol>
+      </div>
+    </div>
+    <div class="tip"><strong>Совет:</strong> После первого открытия приложение работает полностью офлайн — интернет не нужен.</div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="section" id="screens">
+    <div class="section-title"><span class="section-icon">🗂</span> Три экрана</div>
+    <p>Переключение между экранами — через нижнюю панель навигации.</p>
+    <div class="nav-demo">
+      <div class="nav-item active">
+        <div class="ni">🏠</div>
+        <div class="nl">Главная</div>
+      </div>
+      <div class="nav-item">
+        <div class="ni">👥</div>
+        <div class="nl">Люди</div>
+      </div>
+      <div class="nav-item">
+        <div class="ni">📊</div>
+        <div class="nl">Статистика</div>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="sc-icon">🏠</div>
+      <div class="sc-text">
+        <h3>Главная</h3>
+        <p>Лента предстоящих событий всех людей. Быстрый доступ к подаркам и чеклисту.</p>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="sc-icon">👥</div>
+      <div class="sc-text">
+        <h3>Люди</h3>
+        <p>Список всех людей. Поиск, добавление, редактирование. Карточка каждого человека — его события и идеи.</p>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="sc-icon">📊</div>
+      <div class="sc-text">
+        <h3>Статистика</h3>
+        <p>Сколько людей, с��бытий и денег потрачено за неделю, месяц или год. История архива.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PEOPLE -->
+  <div class="section" id="people">
+    <div class="section-title"><span class="section-icon">👤</span> Добавление людей</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Перейти на экран <strong>Люди</strong> (нижняя панель).</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Нажать кнопку <strong>«+ Добавить человека»</strong> внизу.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Заполнить имя — это единственное обязательное поле.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">По желанию: добавить <strong>аватар</strong> (фото с телефона/ПК), выбрать <strong>категорию</strong> (семья, друг, коллега…) и написать <strong>заметки</strong>.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text">Нажать <strong>«Сохранить»</strong>.</div>
+      </div>
+    </div>
+    <div class="tip"><strong>Поиск:</strong> Начните вводить имя в строку поиска — список сразу отфильтруется.</div>
+    <div class="tip"><strong>Редактирование:</strong> Нажать на карточку человека → иконка карандаша ✏️ в углу.</div>
+    <div class="warn"><strong>Удаление:</strong> В карточке редактирования — кнопка «Удалить». Вместе с человеком удалятся все его события и идеи.</div>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="section" id="events">
+    <div class="section-title"><span class="section-icon">🎉</span> События и поводы</div>
+    <p>Событие — это повод подарить подарок: день рождения, новый год, свадьба, юбилей и т.д.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Открыть карточку нужного человека (нажать на него в списке).</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Нажать <strong>«+ Событие»</strong> в разделе «Поводы».</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Ввести название события (например: «День рождения») и выбрать дату.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">По желанию: выбрать <strong>иконку</strong> события и включить <strong>уведомления</strong> (напомнит за 3 дня).</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text">Нажать <strong>«Сохранить»</strong>.</div>
+      </div>
+    </div>
+    <div class="tip"><strong>Главная:</strong> Все предстоящие события отображаются на главном экране в хронологическом порядке — самые ближайшие вверху.</div>
+  </div>
+
+  <!-- IDEAS -->
+  <div class="section" id="ideas">
+    <div class="section-title"><span class="section-icon">💡</span> Идеи подарков</div>
+    <p>К каждому событию можно добавить список идей — что подарить и за сколько.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Открыть карточку человека → нажать на нужное событие.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Нажать <strong>«+ Идея»</strong>.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Ввести название идеи и цену (цена — необязательна).</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Нажать <strong>«Добавить»</strong>.</div>
+      </div>
+    </div>
+    <div class="tip"><strong>База идей:</strong> Приложение предложит готовые идеи при вводе — универсальные подарки для быстрого добавления.</div>
+    <div class="tip"><strong>Сколько угодно:</strong> К одному событию можно добавить любое количество идей.</div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="section" id="checklist">
+    <div class="section-title"><span class="section-icon">✅</span> Чеклист и архив</div>
+    <p>Когда вы купили подарки — отметьте их в чеклисте и заархивируйте событие.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Открыть карточку события → раздел <strong>«Куплено»</strong>.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Поставить галочку ✓ рядом с каждой купленной идеей.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Когда всё куплено — нажать <strong>«Завершить и архивировать»</strong>.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">Событие переместится в архив со всеми суммами — его можно будет найти в статистике.</div>
+      </div>
+    </div>
+    <div class="tip"><strong>Итог:</strong> После архивирования в статистике появятся данные о потраченной сумме и подарках.</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section" id="stats">
+    <div class="section-title"><span class="section-icon">📊</span> Статистика</div>
+    <p>Экран статистики показывает три показателя — Людей, Событий, Потрачено — за выбранный период.</p>
+    <div class="screen-card">
+      <div class="sc-icon">📅</div>
+      <div class="sc-text">
+        <h3>Неделя</h3>
+        <p>Активность за последние 7 дней: кто получал подарки, сколько событий и суммарные траты.</p>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="sc-icon">🗓</div>
+      <div class="sc-text">
+        <h3>Месяц</h3>
+        <p>Выбрать любой месяц стрелками ‹ Январь 2026 ›. Показывает данные именно за этот месяц.</p>
+      </div>
+    </div>
+    <div class="screen-card">
+      <div class="sc-icon">🏆</div>
+      <div class="sc-text">
+        <h3>Год</h3>
+        <p>Итоги за весь год. Переключение между годами стрелками ‹ 2026 ›.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px">Ниже карточек — <strong>история архива</strong> за выбранный период: кому, что и сколько стоило.</p>
+    <div class="tip"><strong>Данные появляются после архивирования</strong> событий — пока событие активно, оно в статистике не учитывается.</div>
+  </div>
+
+  <!-- DATA -->
+  <div class="section" id="data">
+    <div class="section-title"><span class="section-icon">💾</span> Данные и хранение</div>
+    <p>Все данные хранятся <strong>только на вашем устройстве</strong> в памяти браузера (localStorage). Никакой регистрации, никаких серверов, никакой синхронизации.</p>
+    <div class="warn"><strong>Важно:</strong> Если очистить данные браузера или удалить приложение — данные пропадут. Браузер не предупреждает!</div>
+    <div class="tip"><strong>Резервная копия:</strong> Пока функция экспорта не добавлена — не очищайте данные браузера для этого сайта/файла.</div>
+    <div class="tip"><strong>Разные браузеры</strong> хранят данные раздельно. Если открыть index.html в Chrome и в Safari — это две разные базы данных.</div>
+    <p style="margin-top:12px">Приложение работает <strong>полностью офлайн</strong> после первого открытия — интернет не нужен.</p>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section" id="tips">
+    <div class="section-title"><span class="section-icon">✨</span> Советы</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">💡</div>
+        <div class="step-text"><strong>Аватары:</strong> Загрузите фото — приложение автоматически обрежет и сожмёт его до 300×300 пикселей.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🔔</div>
+        <div class="step-text"><strong>Уведомления:</strong> При добавлении события включите уведомление — браузер напомнит за 3 дня до даты. Разрешить уведомления при первом запросе.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🔍</div>
+        <div class="step-text"><strong>Поиск:</strong> На экране «Люди» есть строка поиска — фильтрует по имени в реальном времени.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📱</div>
+        <div class="step-text"><strong>Жесты:</strong> Модальные окна можно закрыть смахиванием вниз (свайп на мобильном) или нажатием на затемнённый фон.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🎨</div>
+        <div class="step-text"><strong>Оформление:</strong> Фон и открывающиеся карточки используют анимированный градиент с падающими звёздами, бриллиантами и монетками — наслаждайтесь 🌟</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Профессор в деле · Версия 1.0 · Работает офлайн
+  </div>
+
+</div>
+</body>
+</html>
