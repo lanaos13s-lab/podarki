@@ -232,6 +232,39 @@
     </div>
   </div>
 
+  <!-- Custom prompt modal -->
+  <div class="modal-overlay" id="custom-prompt-modal" style="z-index:9999">
+    <div class="modal-sheet" style="max-height:60dvh;padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-header">
+        <span class="modal-title" id="custom-prompt-title">Введите текст</span>
+        <button class="modal-close" id="custom-prompt-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <input class="form-input" id="custom-prompt-input" type="text" placeholder="">
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="custom-prompt-cancel">Отмена</button>
+        <button class="btn btn-primary" id="custom-prompt-ok" style="flex:1">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom confirm modal -->
+  <div class="modal-overlay" id="custom-confirm-modal" style="z-index:9999">
+    <div class="modal-sheet" style="max-height:40dvh;padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-header">
+        <span class="modal-title" id="custom-confirm-title">Подтверждение</span>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <p id="custom-confirm-msg" style="color:var(--text);font-size:16px"></p>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="custom-confirm-cancel">Отмена</button>
+        <button class="btn btn-danger" id="custom-confirm-ok" style="flex:1">Удалить</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./ideas.js"></script>
   <script src="./app.js"></script>
 </body>

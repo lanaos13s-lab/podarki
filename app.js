@@ -102,6 +102,66 @@ function showToast(msg, type = '') {
   setTimeout(() => t.remove(), 3200);
 }
 
+/* ===== CUSTOM PROMPT / CONFIRM ===== */
+function appPrompt(title, defaultVal) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('custom-prompt-modal');
+    const input = document.getElementById('custom-prompt-input');
+    const titleEl = document.getElementById('custom-prompt-title');
+    const okBtn = document.getElementById('custom-prompt-ok');
+    const cancelBtn = document.getElementById('custom-prompt-cancel');
+    const closeBtn = document.getElementById('custom-prompt-close');
+
+    titleEl.textContent = title || 'Введите текст';
+    input.value = defaultVal != null ? defaultVal : '';
+    input.placeholder = '';
+    overlay.classList.add('open');
+    setTimeout(() => input.focus(), 100);
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      closeBtn.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKey);
+      resolve(val);
+    }
+    function onOk() { finish(input.value); }
+    function onCancel() { finish(null); }
+    function onKey(e) { if (e.key === 'Enter') finish(input.value); if (e.key === 'Escape') finish(null); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    closeBtn.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKey);
+  });
+}
+
+function appConfirm(msg, okLabel) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('custom-confirm-modal');
+    const msgEl = document.getElementById('custom-confirm-msg');
+    const okBtn = document.getElementById('custom-confirm-ok');
+    const cancelBtn = document.getElementById('custom-confirm-cancel');
+
+    msgEl.textContent = msg || 'Вы уверены?';
+    okBtn.textContent = okLabel || 'Удалить';
+    overlay.classList.add('open');
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      resolve(val);
+    }
+    function onOk() { finish(true); }
+    function onCancel() { finish(false); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+  });
+}
+
 /* ===== NAVIGATION ===== */
 let currentScreen = 'overview';
 
@@ -541,8 +601,9 @@ function savePersonModal() {
   if (editingPersonId) openPersonDetail(editingPersonId);
 }
 
-function deletePerson(personId) {
-  if (!confirm('Удалить этого человека и все его события?')) return;
+async function deletePerson(personId) {
+  const ok = await appConfirm('Удалить этого человека и все его события?', 'Удалить');
+  if (!ok) return;
   people = people.filter(p => p.id !== personId);
   events = events.filter(e => e.personId !== personId);
   save(KEY.PEOPLE, people);
@@ -701,8 +762,9 @@ function saveEventModal() {
   renderCurrentScreen();
 }
 
-function deleteEvent(eventId) {
-  if (!confirm('Удалить событие?')) return;
+async function deleteEvent(eventId) {
+  const ok = await appConfirm('Удалить событие?', 'Удалить');
+  if (!ok) return;
   events = events.filter(e => e.id !== eventId);
   save(KEY.EVENTS, events);
   closeModal('event-modal');
@@ -792,8 +854,8 @@ function renderEventDetail() {
 
   const addClItem = el('div', { class: 'add-block', style: 'margin-top:4px' });
   addClItem.innerHTML = `${IC.plus} Добавить пункт`;
-  addClItem.addEventListener('click', () => {
-    const text = prompt('Новый пункт чеклиста:');
+  addClItem.addEventListener('click', async () => {
+    const text = await appPrompt('Новый пункт чеклиста:');
     if (!text || !text.trim()) return;
     if (!ev.checklist) ev.checklist = [];
     ev.checklist.push({ id: uid(), text: text.trim(), done: false });
@@ -828,16 +890,17 @@ function renderEventDetail() {
         </div>
       `;
       ic.querySelectorAll('.idea-action-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const action = btn.dataset.action;
           if (action === 'selected') { ideas[idx].status = 'selected'; }
           else if (action === 'bought') { ideas[idx].status = 'bought'; }
           else if (action === 'price') {
-            const p = prompt('Цена (руб):', ideas[idx].price || '');
+            const p = await appPrompt('Цена (руб):', ideas[idx].price || '');
             if (p !== null) ideas[idx].price = p;
           }
           else if (action === 'delete') {
-            if (!confirm('Удалить идею?')) return;
+            const ok = await appConfirm('Удалить идею?', 'Удалить');
+            if (!ok) return;
             ev.ideas.splice(idx, 1);
           }
           save(KEY.EVENTS, events);
@@ -856,8 +919,8 @@ function renderEventDetail() {
 
   const addCustomIdea = el('div', { class: 'add-block' });
   addCustomIdea.innerHTML = `${IC.plus} Своя идея`;
-  addCustomIdea.addEventListener('click', () => {
-    const title = prompt('Название идеи:');
+  addCustomIdea.addEventListener('click', async () => {
+    const title = await appPrompt('Название идеи:');
     if (!title || !title.trim()) return;
     if (!ev.ideas) ev.ideas = [];
     ev.ideas.push({ id: uid(), title: title.trim(), status: 'idea', price: null, notes: '' });
@@ -888,7 +951,7 @@ function renderEventDetail() {
   footer.appendChild(editBtn);
 }
 
-function archiveEvent(eventId) {
+async function archiveEvent(eventId) {
   const ev = events.find(e => e.id === eventId);
   if (!ev) return;
 
@@ -897,7 +960,7 @@ function archiveEvent(eventId) {
 
   // If no sum collected yet — ask manually
   if (!totalSpent) {
-    const input = prompt('Сколько потрачено на подарок? (₽)\nОставьте пустым если не знаете:', '');
+    const input = await appPrompt('Сколько потрачено на подарок? (₽)\nОставьте пустым если не знаете:', '');
     if (input === null) return; // cancelled
     if (input.trim()) totalSpent = parseFloat(input.replace(/[^\d.]/g, '')) || 0;
   }
