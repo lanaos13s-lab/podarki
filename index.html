@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E8651A">
+  <meta name="description" content="Помощник по подбору и отслеживанию подарков">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Профессор">
+
+  <!-- OG -->
+  <meta property="og:title" content="Профессор в деле">
+  <meta property="og:description" content="Помощник по подбору и отслеживанию подарков">
+  <meta property="og:url" content="https://ВАШ_АДРЕС/">
+  <meta property="og:image" content="https://ВАШ_АДРЕС/preview.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Профессор в деле">
+  <meta name="twitter:description" content="Помощник по подбору и отслеживанию подарков">
+  <meta name="twitter:image" content="https://ВАШ_АДРЕС/preview.png">
+
+  <title>Профессор в деле</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./эмблема и иконка.png">
+  <link rel="apple-touch-icon" href="./эмблема и иконка.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Onboarding -->
+  <div id="onboarding" style="display:none">
+    <div class="onboarding-logo">🎁</div>
+    <h2>Профессор в деле</h2>
+    <p>Следите за праздниками близких, подбирайте идеи подарков и никогда не забывайте поздравить вовремя.</p>
+    <button class="btn btn-primary" id="onboarding-start-btn" style="width:100%;padding:14px">Начать</button>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- Main app -->
+  <div id="app">
+
+    <!-- === OVERVIEW === -->
+    <div id="screen-overview" class="screen active">
+      <div class="screen-header">
+        <h1>Обзор</h1>
+        <button class="btn-icon" title="Добавить событие">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="content"></div>
+    </div>
+
+    <!-- === PEOPLE === -->
+    <div id="screen-people" class="screen">
+      <div class="screen-header">
+        <h1>Люди</h1>
+        <button class="btn-icon" title="Добавить человека">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <div class="content"></div>
+    </div>
+
+    <!-- === STATS === -->
+    <div id="screen-stats" class="screen">
+      <div class="screen-header">
+        <h1>Статистика</h1>
+      </div>
+      <div class="content"></div>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav id="bottom-nav"></nav>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+
+  <!-- Person modal -->
+  <div class="modal-overlay" id="person-modal">
+    <div class="modal-sheet">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title" id="person-modal-title">Новый человек</span>
+        <button class="modal-close" id="person-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Avatar -->
+        <div class="form-group">
+          <div class="form-label">Аватар</div>
+          <div class="avatar-picker-wrap">
+            <div class="avatar-preview" id="person-avatar-preview">👤</div>
+            <div>
+              <div class="text-sm text-muted" style="margin-bottom:8px">Нажмите на аватар чтобы загрузить фото</div>
+              <div class="avatar-emoji-row" id="avatar-emoji-row"></div>
+            </div>
+          </div>
+          <input type="file" id="avatar-file-input" accept="image/*" style="display:none">
+        </div>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label class="form-label" for="person-name-input">Имя *</label>
+          <input class="form-input" id="person-name-input" type="text" placeholder="Как зовут человека?">
+        </div>
+
+        <!-- Type -->
+        <div class="form-group">
+          <div class="form-label">Кто это?</div>
+          <div class="tag-picker" id="person-type-picker"></div>
+        </div>
+
+        <!-- Interests -->
+        <div class="form-group">
+          <div class="form-label">Интересы</div>
+          <div class="tag-picker" id="person-interests-picker"></div>
+        </div>
+
+        <!-- Birthdate -->
+        <div class="form-group">
+          <label class="form-label" for="person-birthdate-input">День рождения</label>
+          <input class="form-input" id="person-birthdate-input" type="text" placeholder="ММ-ДД, например 03-15">
+        </div>
+
+        <!-- Budget range -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="person-budget-min">Бюджет от, ₽</label>
+            <input class="form-input" id="person-budget-min" type="number" placeholder="500">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="person-budget-max">до, ₽</label>
+            <input class="form-input" id="person-budget-max" type="number" placeholder="3000">
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+          <label class="form-label" for="person-notes-input">Заметки</label>
+          <textarea class="form-textarea" id="person-notes-input" placeholder="Что любит, что не любит…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="person-delete-btn" style="display:none">🗑 Удалить</button>
+        <button class="btn btn-primary" id="person-save-btn" style="flex:1">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event modal -->
+  <div class="modal-overlay" id="event-modal">
+    <div class="modal-sheet">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title" id="event-modal-title">Новое событие</span>
+        <button class="modal-close" id="event-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="event-person-select">Человек *</label>
+          <select class="form-select" id="event-person-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="event-title-input">Название события *</label>
+          <input class="form-input" id="event-title-input" type="text" placeholder="День рождения, НГ, юбилей…">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="event-date-input">Дата</label>
+          <input class="form-input" id="event-date-input" type="text" placeholder="ММ-ДД, например 12-31">
+        </div>
+        <div class="form-group">
+          <label class="toggle-row">
+            <span class="toggle-label">Повторять каждый год</span>
+            <span class="toggle-wrap"><input type="checkbox" id="event-recurring-input" class="toggle-input"><span class="toggle-slider"></span></span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="event-budget-input">Бюджет, ₽</label>
+          <input class="form-input" id="event-budget-input" type="number" placeholder="2000">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="event-notes-input">Заметки</label>
+          <textarea class="form-textarea" id="event-notes-input" placeholder="Дополнительная информация…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="event-delete-btn" style="display:none">🗑 Удалить</button>
+        <button class="btn btn-primary" id="event-save-btn" style="flex:1">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event detail modal -->
+  <div class="modal-overlay" id="event-detail-modal">
+    <div class="modal-sheet" style="max-height:95dvh">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Событие</span>
+        <button class="modal-close" id="event-detail-close">✕</button>
+      </div>
+      <div class="event-detail-header"></div>
+      <div class="modal-body"></div>
+      <div class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Person detail modal -->
+  <div class="modal-overlay" id="person-detail-modal">
+    <div class="modal-sheet" style="max-height:95dvh">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Профиль</span>
+        <button class="modal-close" id="person-detail-close">✕</button>
+      </div>
+      <div class="person-detail-header"></div>
+      <div class="modal-body"></div>
+      <div class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Idea picker modal -->
+  <div class="modal-overlay" id="idea-picker-modal">
+    <div class="modal-sheet" style="max-height:95dvh">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Идеи подарков</span>
+        <button class="modal-close" id="idea-picker-close">✕</button>
+      </div>
+      <div class="modal-body" id="idea-picker-body" style="gap:10px"></div>
+    </div>
+  </div>
+
+  <script src="./ideas.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
