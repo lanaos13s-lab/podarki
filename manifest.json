@@ -2,7 +2,8 @@
   "name": "Профессор в деле",
   "short_name": "Профессор",
   "description": "Помощник по подбору и отслеживанию подарков",
-  "start_url": "./index.html",
+  "start_url": "/podarki/index.html",
+  "scope": "/podarki/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1a1f2e",
@@ -20,13 +21,7 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "эмблема и иконка.png",
-      "sizes": "any",
-      "type": "image/png"
     }
   ],
-  "categories": ["utilities", "lifestyle"],
-  "screenshots": []
+  "categories": ["utilities", "lifestyle"]
 }
