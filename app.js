@@ -137,6 +137,136 @@ function appPrompt(title, defaultVal) {
   });
 }
 
+/* ===== INLINE MODALS ===== */
+function openChecklistAddModal() {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('checklist-add-modal');
+    const input = document.getElementById('checklist-add-input');
+    const okBtn = document.getElementById('checklist-add-ok');
+    const cancelBtn = document.getElementById('checklist-add-cancel');
+    const closeBtn = document.getElementById('checklist-add-close');
+
+    input.value = '';
+    overlay.classList.add('open');
+    setTimeout(() => input.focus(), 150);
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      closeBtn.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKey);
+      resolve(val);
+    }
+    function onOk() { finish(input.value.trim() || null); }
+    function onCancel() { finish(null); }
+    function onKey(e) { if (e.key === 'Enter') onOk(); if (e.key === 'Escape') onCancel(); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    closeBtn.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKey);
+  });
+}
+
+function openCustomIdeaModal() {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('custom-idea-modal');
+    const titleInput = document.getElementById('custom-idea-title-input');
+    const priceInput = document.getElementById('custom-idea-price-input');
+    const notesInput = document.getElementById('custom-idea-notes-input');
+    const okBtn = document.getElementById('custom-idea-ok');
+    const cancelBtn = document.getElementById('custom-idea-cancel');
+    const closeBtn = document.getElementById('custom-idea-close');
+
+    titleInput.value = '';
+    priceInput.value = '';
+    notesInput.value = '';
+    overlay.classList.add('open');
+    setTimeout(() => titleInput.focus(), 150);
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      closeBtn.removeEventListener('click', onCancel);
+      resolve(val);
+    }
+    function onOk() {
+      const title = titleInput.value.trim();
+      if (!title) return;
+      finish({ title, price: priceInput.value || null, notes: notesInput.value.trim() });
+    }
+    function onCancel() { finish(null); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    closeBtn.addEventListener('click', onCancel);
+  });
+}
+
+function openIdeaPriceModal(currentPrice) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('idea-price-modal');
+    const input = document.getElementById('idea-price-input');
+    const okBtn = document.getElementById('idea-price-ok');
+    const cancelBtn = document.getElementById('idea-price-cancel');
+    const closeBtn = document.getElementById('idea-price-close');
+
+    input.value = currentPrice || '';
+    overlay.classList.add('open');
+    setTimeout(() => input.focus(), 150);
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      closeBtn.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKey);
+      resolve(val);
+    }
+    function onOk() { finish(input.value); }
+    function onCancel() { finish(null); }
+    function onKey(e) { if (e.key === 'Enter') onOk(); if (e.key === 'Escape') onCancel(); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    closeBtn.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKey);
+  });
+}
+
+function openArchiveSpentModal() {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('archive-spent-modal');
+    const input = document.getElementById('archive-spent-input');
+    const okBtn = document.getElementById('archive-spent-ok');
+    const cancelBtn = document.getElementById('archive-spent-cancel');
+    const closeBtn = document.getElementById('archive-spent-close');
+
+    input.value = '';
+    overlay.classList.add('open');
+    setTimeout(() => input.focus(), 150);
+
+    function finish(val) {
+      overlay.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      closeBtn.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKey);
+      resolve(val);
+    }
+    function onOk() { finish(input.value); }
+    function onCancel() { finish(null); }
+    function onKey(e) { if (e.key === 'Enter') onOk(); if (e.key === 'Escape') onCancel(); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    closeBtn.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKey);
+  });
+}
+
 function appConfirm(msg, okLabel) {
   return new Promise(resolve => {
     const overlay = document.getElementById('custom-confirm-modal');
@@ -519,6 +649,7 @@ function renderCurrentScreen() {
   if (currentScreen === 'overview') renderOverview();
   else if (currentScreen === 'people') renderPeople();
   else if (currentScreen === 'stats') renderStats();
+  else if (currentScreen === 'install') renderInstall();
 }
 
 /* ===== ADD / EDIT PERSON MODAL ===== */
@@ -855,10 +986,10 @@ function renderEventDetail() {
   const addClItem = el('div', { class: 'add-block', style: 'margin-top:4px' });
   addClItem.innerHTML = `${IC.plus} Добавить пункт`;
   addClItem.addEventListener('click', async () => {
-    const text = await appPrompt('Новый пункт чеклиста:');
-    if (!text || !text.trim()) return;
+    const text = await openChecklistAddModal();
+    if (!text) return;
     if (!ev.checklist) ev.checklist = [];
-    ev.checklist.push({ id: uid(), text: text.trim(), done: false });
+    ev.checklist.push({ id: uid(), text, done: false });
     save(KEY.EVENTS, events);
     renderEventDetail();
     renderCurrentScreen();
@@ -895,7 +1026,7 @@ function renderEventDetail() {
           if (action === 'selected') { ideas[idx].status = 'selected'; }
           else if (action === 'bought') { ideas[idx].status = 'bought'; }
           else if (action === 'price') {
-            const p = await appPrompt('Цена (руб):', ideas[idx].price || '');
+            const p = await openIdeaPriceModal(ideas[idx].price || '');
             if (p !== null) ideas[idx].price = p;
           }
           else if (action === 'delete') {
@@ -920,10 +1051,10 @@ function renderEventDetail() {
   const addCustomIdea = el('div', { class: 'add-block' });
   addCustomIdea.innerHTML = `${IC.plus} Своя идея`;
   addCustomIdea.addEventListener('click', async () => {
-    const title = await appPrompt('Название идеи:');
-    if (!title || !title.trim()) return;
+    const result = await openCustomIdeaModal();
+    if (!result) return;
     if (!ev.ideas) ev.ideas = [];
-    ev.ideas.push({ id: uid(), title: title.trim(), status: 'idea', price: null, notes: '' });
+    ev.ideas.push({ id: uid(), title: result.title, status: 'idea', price: result.price, notes: result.notes || '' });
     save(KEY.EVENTS, events);
     renderEventDetail();
     renderCurrentScreen();
@@ -960,9 +1091,9 @@ async function archiveEvent(eventId) {
 
   // If no sum collected yet — ask manually
   if (!totalSpent) {
-    const input = await appPrompt('Сколько потрачено на подарок? (₽)\nОставьте пустым если не знаете:', '');
+    const input = await openArchiveSpentModal();
     if (input === null) return; // cancelled
-    if (input.trim()) totalSpent = parseFloat(input.replace(/[^\d.]/g, '')) || 0;
+    if (String(input).trim()) totalSpent = parseFloat(String(input).replace(/[^\d.]/g, '')) || 0;
   }
 
   const now = new Date();
@@ -1128,6 +1259,104 @@ function registerSW() {
   }
 }
 
+/* ===== INSTALL SCREEN ===== */
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Re-render install screen if it's active
+  if (currentScreen === 'install') renderInstall();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (currentScreen === 'install') renderInstall();
+});
+
+function renderInstall() {
+  const content = document.querySelector('#screen-install .content');
+  if (!content) return;
+  content.innerHTML = '';
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+
+  // Install button block
+  const installBlock = el('div', { class: 'card install-card' });
+  if (isStandalone) {
+    installBlock.innerHTML = `
+      <div class="install-icon">✅</div>
+      <div class="install-title">Приложение установлено!</div>
+      <div class="install-desc">Профессор в деле уже есть на вашем экране. Всё готово!</div>
+    `;
+  } else if (deferredInstallPrompt) {
+    installBlock.innerHTML = `
+      <div class="install-icon">📲</div>
+      <div class="install-title">Добавить на экран</div>
+      <div class="install-desc">Нажмите кнопку — приложение появится на главном экране телефона как обычное приложение.</div>
+    `;
+    const btn = el('button', { class: 'btn btn-primary', style: 'width:100%;margin-top:12px;padding:16px;font-size:16px' });
+    btn.textContent = '📲 Установить на экран';
+    btn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        showToast('Приложение установлено!', 'success');
+        renderInstall();
+      }
+    });
+    installBlock.appendChild(btn);
+  } else {
+    // Manual instructions
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    installBlock.innerHTML = `
+      <div class="install-icon">📲</div>
+      <div class="install-title">Добавить на экран</div>
+      <div class="install-desc">${isIOS
+        ? 'На iPhone/iPad: нажмите кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх) внизу экрана Safari, затем выберите <strong>«На экран "Домой"»</strong>.'
+        : 'В браузере Chrome: нажмите <strong>меню (⋮)</strong> в правом верхнем углу, затем выберите <strong>«Добавить на главный экран»</strong> или <strong>«Установить приложение»</strong>.'
+      }</div>
+    `;
+  }
+  content.appendChild(installBlock);
+
+  // Instructions
+  const instrCard = el('div', { class: 'card install-instr-card' });
+  instrCard.innerHTML = `
+    <div class="install-instr-title">📖 Как пользоваться приложением</div>
+    <div class="install-steps">
+      <div class="install-step">
+        <div class="install-step-num">1</div>
+        <div class="install-step-text"><strong>Добавьте человека</strong> — перейдите в раздел «Люди» и нажмите <strong>+</strong>. Укажите имя, аватар, интересы и день рождения.</div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">2</div>
+        <div class="install-step-text"><strong>Создайте событие</strong> — нажмите <strong>+</strong> в «Обзоре» или войдите в профиль человека. Укажите праздник, дату и бюджет.</div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">3</div>
+        <div class="install-step-text"><strong>Добавьте идеи подарков</strong> — откройте событие и нажмите «Подобрать идею» для готовых вариантов или «Своя идея» для своего.</div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">4</div>
+        <div class="install-step-text"><strong>Ведите чеклист</strong> — добавляйте задачи («купить открытку», «упаковать») и отмечайте выполненные.</div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">5</div>
+        <div class="install-step-text"><strong>Отмечайте покупки</strong> — у каждой идеи нажмите «Куплено ✓» и укажите цену. Бюджет обновится автоматически.</div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">6</div>
+        <div class="install-step-text"><strong>Завершите событие</strong> — нажмите «В архив» когда праздник прошёл. Расходы попадут в <strong>Статистику</strong>.</div>
+      </div>
+    </div>
+  `;
+  content.appendChild(instrCard);
+}
+
 /* ===== INIT ===== */
 function buildUI() {
   // Nav
@@ -1136,6 +1365,7 @@ function buildUI() {
     { id: 'overview', label: 'Обзор', icon: IC.home },
     { id: 'people', label: 'Люди', icon: IC.people },
     { id: 'stats', label: 'Статистика', icon: IC.stats },
+    { id: 'install', label: 'Установить', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>` },
   ].forEach(item => {
     const btn = el('div', { class: `nav-item${item.id === currentScreen ? ' active' : ''}`, 'data-screen': item.id, onclick: () => showScreen(item.id) });
     btn.innerHTML = `${item.icon}<span>${item.label}</span>`;
@@ -1156,6 +1386,15 @@ function buildUI() {
   // Close on overlay click
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(overlay.id); });
+  });
+
+  // New inline modals — close by clicking overlay
+  ['checklist-add-modal', 'custom-idea-modal', 'idea-price-modal', 'archive-spent-modal'].forEach(id => {
+    const overlay = document.getElementById(id);
+    if (!overlay) return;
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
   });
 }
 

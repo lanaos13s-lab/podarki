@@ -72,6 +72,14 @@
       <div class="content"></div>
     </div>
 
+    <!-- === INSTALL === -->
+    <div id="screen-install" class="screen">
+      <div class="screen-header">
+        <h1>Установить</h1>
+      </div>
+      <div class="content"></div>
+    </div>
+
     <!-- Bottom nav -->
     <nav id="bottom-nav"></nav>
   </div>
@@ -245,6 +253,92 @@
       <div class="modal-footer" style="padding:12px 20px">
         <button class="btn btn-secondary" id="custom-prompt-cancel">Отмена</button>
         <button class="btn btn-primary" id="custom-prompt-ok" style="flex:1">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add checklist item modal -->
+  <div class="modal-overlay" id="checklist-add-modal" style="z-index:9999">
+    <div class="modal-sheet" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Добавить пункт</span>
+        <button class="modal-close" id="checklist-add-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <label class="form-label" for="checklist-add-input">Название пункта</label>
+        <input class="form-input" id="checklist-add-input" type="text" placeholder="Например: купить открытку">
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="checklist-add-cancel">Отмена</button>
+        <button class="btn btn-primary" id="checklist-add-ok" style="flex:1">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add custom idea modal -->
+  <div class="modal-overlay" id="custom-idea-modal" style="z-index:9999">
+    <div class="modal-sheet" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Своя идея подарка</span>
+        <button class="modal-close" id="custom-idea-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;gap:14px">
+        <div class="form-group">
+          <label class="form-label" for="custom-idea-title-input">Название подарка</label>
+          <input class="form-input" id="custom-idea-title-input" type="text" placeholder="Например: набор чаёв">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-idea-price-input">Цена, ₽ (необязательно)</label>
+          <input class="form-input" id="custom-idea-price-input" type="number" placeholder="1500">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-idea-notes-input">Заметки (необязательно)</label>
+          <input class="form-input" id="custom-idea-notes-input" type="text" placeholder="Где купить, ссылка...">
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="custom-idea-cancel">Отмена</button>
+        <button class="btn btn-primary" id="custom-idea-ok" style="flex:1">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit idea price modal -->
+  <div class="modal-overlay" id="idea-price-modal" style="z-index:9999">
+    <div class="modal-sheet" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">Укажите цену</span>
+        <button class="modal-close" id="idea-price-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <label class="form-label" for="idea-price-input">Цена, ₽</label>
+        <input class="form-input" id="idea-price-input" type="number" placeholder="2000">
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="idea-price-cancel">Отмена</button>
+        <button class="btn btn-primary" id="idea-price-ok" style="flex:1">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive spent modal -->
+  <div class="modal-overlay" id="archive-spent-modal" style="z-index:9999">
+    <div class="modal-sheet" style="padding-bottom:env(safe-area-inset-bottom)">
+      <div class="modal-drag-handle"></div>
+      <div class="modal-header">
+        <span class="modal-title">💰 Потрачено на подарок</span>
+        <button class="modal-close" id="archive-spent-close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px">
+        <label class="form-label" for="archive-spent-input">Сколько потрачено, ₽</label>
+        <input class="form-input" id="archive-spent-input" type="number" placeholder="Оставьте пустым если не знаете">
+      </div>
+      <div class="modal-footer" style="padding:12px 20px">
+        <button class="btn btn-secondary" id="archive-spent-cancel">Отмена</button>
+        <button class="btn btn-primary" id="archive-spent-ok" style="flex:1">Завершить</button>
       </div>
     </div>
   </div>
